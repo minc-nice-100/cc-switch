@@ -490,6 +490,17 @@
         "mediaHeuristic": "テキスト専用モデルの事前判定",
         "mediaHeuristicDescription": "送信前に、内蔵の確認済みテキスト専用モデル登録に基づいて画像を除去します。オフにしても無効になるのはプロキシの登録ベース事前処理だけで、宣言済みテキスト専用モデルの処理と上流エラー時のフォールバックは残り、Codex モデルカタログの能力宣言は変わりません"
       },
+      "usageApi": {
+        "title": "使用量取得 API",
+        "help": "ステータスバーやエディタ拡張、統計パネルなど、本機の他のプログラムがアプリ内の使用量を読むための API です。ルーティングモードではすべてのリクエストがローカルプロキシを通るため、実測値はここにしかありません。",
+        "description": "エンドポイントはローカルプロキシのポートにあり、下の Bearer トークンが必要です。Claude Desktop gateway と同じトークンで、再起動しても変わりません。",
+        "snapshotUrl": "スナップショット",
+        "logsUrl": "リクエストログ",
+        "token": "Bearer トークン",
+        "copy": "コピー",
+        "copied": "{{label}} をコピーしました",
+        "authHint": "Authorization: Bearer <token> を付けてください。クエリは startDate / endDate（ミリ秒）、appType、providerName、model に対応しています。"
+      },
       "optimizer": {
         "title": "Bedrock リクエストオプティマイザー",
         "description": "リクエスト送信前に Thinking と Cache の設定を自動最適化（Bedrock プロバイダーのみ有効）",

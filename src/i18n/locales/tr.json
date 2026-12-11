@@ -1738,7 +1738,11 @@
     "localProxyRequestOverridesHelp": "Format dönüştürme sonrasındaki yukarı akış isteği için geçerlidir.",
     "apiFormatHelp": "Sağlayıcının yerel olarak desteklediği protokolü seçin: Anthropic Mesajlar, dönüştürme yapılmadan olduğu gibi iletilir; yönlendirme diğer üçünü Anthropic Mesajlarına dönüştürür.",
     "directModeFormatInUse": "Bu kart doğrudan modda kullanılıyor: bu formatta kaydedilmesi isteklerin başarısız olmasına neden olur. Önce yönlendirmeye veya Birleştirme'ya geçin.",
-    "directModeFormatSwitch": "Bu biçim doğrudan modda çalışmaz; Bu kartı kullanmak için yönlendirmeye veya Birleştirme'ya geçin."
+    "directModeFormatSwitch": "Bu biçim doğrudan modda çalışmaz; Bu kartı kullanmak için yönlendirmeye veya Birleştirme'ya geçin.",
+    "modelGenerationLabel": "Sürüm",
+    "modelGenerationCustom": "Özel",
+    "modelGenerationHint": "Bu kademe için sürümü seçin. İstek modeli, ağ geçidi öneki ve adlandırma biçimi korunarak yeni kimliğe çevrilir.",
+    "modelGenerationEmpty": "Eşleşen sürüm yok"
   },
   "copilot": {
     "authSection": "GitHub Copilot Kimlik Doğrulaması",

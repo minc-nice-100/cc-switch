@@ -1787,7 +1787,11 @@
     "localProxyRequestOverridesHelp": "作用于格式转换后发给上游的请求。",
     "apiFormatHelp": "看供应商原生支持哪种协议：Anthropic Messages 原样转发、不转换格式；其余三种由路由转成 Anthropic Messages。",
     "directModeFormatInUse": "这张卡正在直连使用：改成这种格式后保存，请求会失败。请先切到路由或聚合。",
-    "directModeFormatSwitch": "直连模式下用不了这种格式，切到路由或聚合后才能用这张卡。"
+    "directModeFormatSwitch": "直连模式下用不了这种格式，切到路由或聚合后才能用这张卡。",
+    "modelGenerationLabel": "代数",
+    "modelGenerationCustom": "自定义",
+    "modelGenerationHint": "选择这一档的模型代数，会把请求模型换成同类新模型 ID，保留网关前缀和命名风格。",
+    "modelGenerationEmpty": "没有匹配的代数"
   },
   "copilot": {
     "authSection": "GitHub Copilot 认证",

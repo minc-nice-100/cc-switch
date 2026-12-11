@@ -1160,9 +1160,9 @@ export function ClaudeFormFields({
                         claudeModel;
                       // 代数跟着一键设置走：只要有人主动选/填过代数，就按同一代数
                       // 改写每个档位；没选过就保持原来的整串复制（Claude 系列基线行为）。
-                      const generation = Object.values(
-                        generationByRole,
-                      ).find((item) => item.trim().length > 0);
+                      const generation = Object.values(generationByRole).find(
+                        (item) => item.trim().length > 0,
+                      );
                       if (value) {
                         const nextGenerations: Record<string, string> = {};
                         for (const row of modelRoleRows) {
@@ -1311,12 +1311,9 @@ export function ClaudeFormFields({
                         id={`${row.inputId}-generation`}
                         value={generationByRole[row.role] ?? ""}
                         options={CLAUDE_MODEL_GENERATIONS[generationRole]}
-                        placeholder={t(
-                          "providerForm.modelGenerationCustom",
-                          {
-                            defaultValue: "自定义",
-                          },
-                        )}
+                        placeholder={t("providerForm.modelGenerationCustom", {
+                          defaultValue: "自定义",
+                        })}
                         ariaLabel={t("providerForm.modelGenerationLabel", {
                           defaultValue: "代数",
                         })}

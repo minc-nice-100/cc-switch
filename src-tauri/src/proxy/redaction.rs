@@ -157,8 +157,7 @@ static RE_API_KEY: Lazy<Vec<Regex>> = Lazy::new(|| {
 
 /// 中国大陆手机号：1[3-9] 开头 11 位，允许 +86 / 86 前缀与空格、连字符分隔。
 static RE_PHONE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(r"(?:\+?86[- ]?)?1[3-9][0-9][- ]?[0-9]{4}[- ]?[0-9]{4}")
-        .expect("valid phone regex")
+    Regex::new(r"(?:\+?86[- ]?)?1[3-9][0-9][- ]?[0-9]{4}[- ]?[0-9]{4}").expect("valid phone regex")
 });
 
 /// 银行卡号：16–19 位连续数字，Luhn 校验后再替换。
@@ -899,7 +898,10 @@ mod tests {
 
         // 末位改掉后 Luhn 不成立：不是卡号，不动。
         let invalid = "4111111111111112";
-        assert_eq!(redact(&format!("编号 {invalid}")), format!("编号 {invalid}"));
+        assert_eq!(
+            redact(&format!("编号 {invalid}")),
+            format!("编号 {invalid}")
+        );
     }
 
     #[test]

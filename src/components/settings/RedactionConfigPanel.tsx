@@ -122,7 +122,9 @@ export function RedactionConfigPanel() {
           disabled={!config.enabled}
           onChange={(event) => setPatternsText(event.target.value)}
           onBlur={handlePatternsBlur}
-          placeholder={t("settings.advanced.redaction.customPatternsPlaceholder")}
+          placeholder={t(
+            "settings.advanced.redaction.customPatternsPlaceholder",
+          )}
           rows={4}
           className="font-mono text-xs"
         />

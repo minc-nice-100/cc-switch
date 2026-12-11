@@ -1552,6 +1552,8 @@ pub fn run() {
             commands::restore_codex_unified_history,
             commands::get_rectifier_config,
             commands::set_rectifier_config,
+            commands::get_redaction_config,
+            commands::set_redaction_config,
             commands::get_optimizer_config,
             commands::set_optimizer_config,
             commands::get_copilot_optimizer_config,

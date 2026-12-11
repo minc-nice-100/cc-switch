@@ -19,6 +19,7 @@ use super::{
         codex_chat_history::CodexChatHistoryStore, gemini_shadow::GeminiShadowStore, get_adapter,
         AuthInfo, AuthStrategy, ProviderAdapter, ProviderType,
     },
+    redaction::RedactionConfig,
     thinking_budget_rectifier::{rectify_thinking_budget, should_rectify_thinking_budget},
     thinking_rectifier::{
         normalize_thinking_type, rectify_anthropic_request, should_rectify_thinking_signature,
@@ -362,6 +363,8 @@ pub struct RequestForwarder {
     optimizer_config: OptimizerConfig,
     /// Copilot 优化器配置
     copilot_optimizer_config: CopilotOptimizerConfig,
+    /// 敏感内容替换配置（出站请求脱敏）
+    redaction_config: RedactionConfig,
     /// 非流式请求超时（秒）
     non_streaming_timeout: std::time::Duration,
     /// 流式请求响应头等待超时（秒）
@@ -465,6 +468,7 @@ impl RequestForwarder {
         rectifier_config: RectifierConfig,
         optimizer_config: OptimizerConfig,
         copilot_optimizer_config: CopilotOptimizerConfig,
+        redaction_config: RedactionConfig,
         max_retries: u32,
     ) -> Self {
         // max_retries 是「失败后重试次数」语义，attempt 上限 = retries + 1。
@@ -484,6 +488,7 @@ impl RequestForwarder {
             rectifier_config,
             optimizer_config,
             copilot_optimizer_config,
+            redaction_config,
             non_streaming_timeout: std::time::Duration::from_secs(non_streaming_timeout),
             streaming_first_byte_timeout: std::time::Duration::from_secs(
                 streaming_first_byte_timeout,
@@ -2059,6 +2064,21 @@ impl RequestForwarder {
         // 过滤私有参数（以 `_` 开头的字段），防止内部信息泄露到上游
         // 默认使用空白名单，过滤所有 _ 前缀字段
         let mut filtered_body = prepare_upstream_request_body(request_body);
+
+        // 出站前把身份证号、密钥等换成占位符，回包时再换回来（见 proxy::redaction）。
+        // 放在用户请求覆盖之前：覆盖是用户显式配置的字段，照原样发出。
+        if self.redaction_config.enabled {
+            let replaced =
+                super::redaction::redact_json_strings(&mut filtered_body, &self.redaction_config);
+            if replaced > 0 {
+                log::info!(
+                    "[{}] Redacted {replaced} sensitive value(s) before upstream (provider={})",
+                    adapter.name(),
+                    provider.id
+                );
+            }
+        }
+
         if !is_copilot {
             if let Some(overrides) = provider
                 .meta
@@ -4757,6 +4777,7 @@ mod tests {
             rectifier_config: RectifierConfig::default(),
             optimizer_config: OptimizerConfig::default(),
             copilot_optimizer_config: CopilotOptimizerConfig::default(),
+            redaction_config: RedactionConfig::default(),
             non_streaming_timeout,
             streaming_first_byte_timeout,
             max_attempts: 1,

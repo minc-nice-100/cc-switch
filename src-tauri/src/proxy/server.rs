@@ -419,6 +419,11 @@ impl ProxyServer {
             .route("/gemini/v1beta/*path", any(handlers::handle_gemini))
             // Gemini 的 GA 版本也叫 /v1，给原 SDK 留一条出口
             .route("/gemini/v1/*path", any(handlers::handle_gemini))
+            // 用量统计拉取接口：给本机外部统计工具（vibe-usage 等）读路由模式下的真实用量。
+            // 独立命名空间，不参与任何上游转发和故障转移。
+            .route("/api/usage/meta", get(super::usage_api::usage_meta))
+            .route("/api/usage/snapshot", get(super::usage_api::usage_snapshot))
+            .route("/api/usage/logs", get(super::usage_api::usage_logs))
             // 提高默认请求体大小限制（避免 413 Payload Too Large）
             .layer(DefaultBodyLimit::max(200 * 1024 * 1024))
             .with_state(self.state.clone())

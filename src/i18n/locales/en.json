@@ -490,6 +490,17 @@
         "mediaHeuristic": "Text-Only Model Preflight",
         "mediaHeuristicDescription": "Before sending, strips images for models in the built-in confirmed text-only registry. Turning this off only disables the proxy's registry-based preflight; declared text-only handling and upstream-error fallback remain, and Codex model-catalog capability declarations are unchanged"
       },
+      "usageApi": {
+        "title": "Usage pull API",
+        "help": "Lets other local programs (status bars, editor plugins, dashboards) read this app's own usage numbers. In routing mode every request goes through the local proxy, so this is the only place with the real totals.",
+        "description": "The endpoints live on the local proxy port and require the Bearer token below. It is the same token the Claude Desktop gateway uses and survives restarts.",
+        "snapshotUrl": "Snapshot endpoint",
+        "logsUrl": "Request log endpoint",
+        "token": "Bearer token",
+        "copy": "Copy",
+        "copied": "Copied {{label}}",
+        "authHint": "Send Authorization: Bearer <token>. Supported query parameters: startDate / endDate (millisecond timestamps), appType, providerName, model."
+      },
       "optimizer": {
         "title": "Bedrock Request Optimizer",
         "description": "Automatically optimize Thinking and Cache configuration before sending requests (only applies to Bedrock providers)",

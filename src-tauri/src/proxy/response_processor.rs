@@ -8,6 +8,7 @@ use super::{
     handler_config::{StreamUsageEventFilter, UsageParserConfig},
     handler_context::{RequestContext, StreamingTimeoutConfig},
     hyper_client::{ProxyResponse, MAX_RESPONSE_BODY_BYTES},
+    redaction::TokenRestorer,
     server::ProxyState,
     sse::{strip_sse_field, take_sse_block},
     usage::parser::TokenUsage,
@@ -200,13 +201,14 @@ pub async fn handle_streaming(
     // 获取流式超时配置
     let timeout_config = ctx.streaming_timeout_config();
 
-    // 创建带日志和超时的透传流
+    // 创建带日志和超时的透传流（启用敏感内容替换时，发往客户端前把占位符换回明文）
     let logged_stream = create_logged_passthrough_stream(
         stream,
         ctx.tag,
         usage_collector,
         timeout_config,
         connection_guard,
+        ctx.redaction_config.enabled,
     );
 
     let body = axum::body::Body::from_stream(logged_stream);
@@ -235,9 +237,14 @@ pub async fn handle_non_streaming(
         } else {
             Duration::ZERO
         };
-    let (mut response_headers, status, body_bytes) =
+    let (mut response_headers, status, mut body_bytes) =
         read_decoded_body(response, ctx.tag, body_timeout).await?;
     strip_hop_by_hop_response_headers(&mut response_headers);
+
+    // 把出站前换掉的占位符换回明文（见 proxy::redaction）。
+    if ctx.redaction_config.enabled {
+        body_bytes = super::redaction::restore_bytes(&body_bytes, true);
+    }
 
     log::debug!(
         "[{}] 上游响应体已接收: bytes={} (content omitted)",
@@ -727,13 +734,19 @@ async fn log_usage_internal(
     }
 }
 
-/// 创建带日志记录和超时控制的透传流
+/// 创建带日志记录和超时控制的透传流。
+///
+/// `restore_redactions` 为真时，发往客户端前把出站前换掉的占位符换回明文。
+/// 流式回包会把占位符切在两个 chunk 之间，所以回填走 [`TokenRestorer`] 的
+/// 携带缓冲；usage 采集仍看上游原始事件（占位符出现时那里本来就没有 usage 字段，
+/// 两种顺序结果一致）。
 pub fn create_logged_passthrough_stream(
     stream: impl Stream<Item = Result<Bytes, std::io::Error>> + Send + 'static,
     tag: &'static str,
     usage_collector: Option<SseUsageCollector>,
     timeout_config: StreamingTimeoutConfig,
     connection_guard: Option<ActiveConnectionGuard>,
+    restore_redactions: bool,
 ) -> impl Stream<Item = Result<Bytes, std::io::Error>> + Send {
     async_stream::stream! {
         let _conn_guard = connection_guard;
@@ -744,6 +757,7 @@ pub fn create_logged_passthrough_stream(
         let inspect_sse_events =
             collector.is_some() || log::log_enabled!(log::Level::Debug);
         let mut is_first_chunk = true;
+        let mut restorer = restore_redactions.then(|| TokenRestorer::new(true));
 
         // 超时配置
         let first_byte_timeout = if timeout_config.first_byte_timeout > 0 {
@@ -834,7 +848,10 @@ pub fn create_logged_passthrough_stream(
                         }
                     }
 
-                    yield Ok(bytes);
+                    yield Ok(match restorer.as_mut() {
+                        Some(restorer) => Bytes::from(restorer.push(&bytes)),
+                        None => bytes,
+                    });
                 }
                 Some(Err(e)) => {
                     log::error!("[{tag}] 流错误: {e}");
@@ -845,6 +862,14 @@ pub fn create_logged_passthrough_stream(
                     // 流正常结束
                     break;
                 }
+            }
+        }
+
+        // 压住的尾巴（可能是不完整的占位符）原样放出，否则客户端会少一截。
+        if let Some(restorer) = restorer.take() {
+            let tail = restorer.finish();
+            if !tail.is_empty() {
+                yield Ok(Bytes::from(tail));
             }
         }
 
@@ -986,6 +1011,7 @@ mod tests {
                 idle_timeout: 0,
             },
             None,
+            false,
         );
         futures::pin_mut!(stream);
         while stream.next().await.is_some() {}

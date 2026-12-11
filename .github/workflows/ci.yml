@@ -3,8 +3,9 @@ name: CI
 on:
   pull_request:
     branches: [main]
+  # 功能分支直接推上来也要跑：每个功能一个分支，PR 前先在这里拿到结果
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
   # 每周一次全量：push 到 main 也按路径过滤后，靠它在缓存被淘汰后重新建起来
   schedule:
     - cron: "41 19 * * 0" # 周一 03:41（北京时间）
